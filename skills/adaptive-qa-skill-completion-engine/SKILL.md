@@ -1,43 +1,49 @@
 ---
 name: "自适应 QA/Skill 补全引擎"
-description: Call HTTP APIs using AWS Signature Version 4 authentication with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, while using CODE_LOCAL_DIR as local-code context for fallback. Use when a task requires SigV4-signed API calls or when API failures should trigger Claude Code to read local code and generate skill-improvement output.
+description: Execute AWS SigV4 authenticated API calls with configurable AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and CODE_LOCAL_DIR; use when tasks require signed GET/POST API invocation, API-doc driven testing, or automatic Claude Code based skill refinement when API is unavailable.
 ---
 
 # 自适应 QA/Skill 补全引擎
 
-Use this skill to execute API calls signed by AWS SigV4 and handle API-unavailable cases by asking Claude Code to inspect local code and produce actionable improvements.
+执行 AWS SigV4 签名 API 调用；当 API 不可用时，调用 Claude Code 读取 `CODE_LOCAL_DIR` 代码上下文并自动产出/可选落地 skill 更新。
 
-## Required configuration
-
-Set these environment variables before running scripts:
+## 必需配置
 
 - `AWS_ACCESS_KEY_ID`
 - `AWS_SECRET_ACCESS_KEY`
 - `CODE_LOCAL_DIR`
 
-Optional:
+可选：
 
 - `AWS_SESSION_TOKEN`
 
-## Workflow
+## API 文档放置位置
 
-1. Run `scripts/call_api_with_awsv4.py` with endpoint, service, region, and request parameters.
-2. The script signs the request with SigV4 and sends the API request.
-3. If the API returns non-2xx or request fails, invoke Claude Code fallback.
-4. Fallback reads source snippets under `CODE_LOCAL_DIR` and asks Claude to generate skill-improvement suggestions.
-5. Review generated suggestions in `skill_improvement_suggestions.md` and apply needed updates.
+把目标 API 文档放到：
 
-## Commands
+- `skills/adaptive-qa-skill-completion-engine/references/api/`
+
+推荐文件名：
+
+- `skills/adaptive-qa-skill-completion-engine/references/api/openapi.yaml`
+- 或 `skills/adaptive-qa-skill-completion-engine/references/api/api.md`
+
+调用脚本时通过 `--api-doc-file` 传入。
+
+## 调用示例
+
+### GET API 示例
 
 ```bash
 python3 skills/adaptive-qa-skill-completion-engine/scripts/call_api_with_awsv4.py \
   --url "https://example.execute-api.us-east-1.amazonaws.com/prod/health" \
   --service execute-api \
   --region us-east-1 \
-  --method GET
+  --method GET \
+  --api-doc-file skills/adaptive-qa-skill-completion-engine/references/api/api.md
 ```
 
-JSON body example:
+### POST API 示例
 
 ```bash
 python3 skills/adaptive-qa-skill-completion-engine/scripts/call_api_with_awsv4.py \
@@ -45,5 +51,27 @@ python3 skills/adaptive-qa-skill-completion-engine/scripts/call_api_with_awsv4.p
   --service execute-api \
   --region us-east-1 \
   --method POST \
-  --json '{"task":"analyze"}'
+  --json '{"task":"analyze"}' \
+  --header "x-trace-id:test-001" \
+  --api-doc-file skills/adaptive-qa-skill-completion-engine/references/api/openapi.yaml
 ```
+
+## Claude Code 回退与 skill 补全
+
+当 API 返回非 2xx 或请求异常时，脚本会：
+
+1. 读取 `CODE_LOCAL_DIR` 代码片段。
+2. 调用本机 `claude -p`（若不存在则尝试 `claude-code`）。
+3. 输出改进建议到 `skill_improvement_suggestions.md`。
+
+如需**自动落地 skill 文件更新**，增加参数：
+
+```bash
+--auto-improve-skill
+```
+
+自动更新模式会额外：
+
+- 让 Claude 生成结构化文件块。
+- 解析并写回 skill 目录（默认当前 skill 根目录，可用 `--skill-dir` 指定）。
+- 保存 Claude 原始更新输出到 `skill_update_from_claude.md`。

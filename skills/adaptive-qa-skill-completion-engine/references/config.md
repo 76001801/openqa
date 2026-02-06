@@ -10,8 +10,13 @@
 
 - `AWS_SESSION_TOKEN`: Temporary session token for STS credentials.
 
-## Fallback artifact
+## Runtime options
 
-When API invocation fails or returns non-2xx, the script writes Claude output to:
+- `--api-doc-file`: API doc path injected into Claude fallback context.
+- `--auto-improve-skill`: Ask Claude to output file blocks and auto-write updates to skill files.
+- `--skill-dir`: Skill root directory for auto-write target.
 
-- `skill_improvement_suggestions.md`
+## Fallback artifacts
+
+- `skill_improvement_suggestions.md`: Claude analysis and improvement suggestions.
+- `skill_update_from_claude.md`: raw structured output used for auto-apply mode.

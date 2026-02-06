@@ -1,9 +1,9 @@
 ---
-name: aws-signed-api-fallback
+name: "自适应 QA/Skill 补全引擎"
 description: Call HTTP APIs using AWS Signature Version 4 authentication with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, while using CODE_LOCAL_DIR as local-code context for fallback. Use when a task requires SigV4-signed API calls or when API failures should trigger Claude Code to read local code and generate skill-improvement output.
 ---
 
-# aws-signed-api-fallback
+# 自适应 QA/Skill 补全引擎
 
 Use this skill to execute API calls signed by AWS SigV4 and handle API-unavailable cases by asking Claude Code to inspect local code and produce actionable improvements.
 
@@ -30,7 +30,7 @@ Optional:
 ## Commands
 
 ```bash
-python3 skills/aws-signed-api-fallback/scripts/call_api_with_awsv4.py \
+python3 skills/adaptive-qa-skill-completion-engine/scripts/call_api_with_awsv4.py \
   --url "https://example.execute-api.us-east-1.amazonaws.com/prod/health" \
   --service execute-api \
   --region us-east-1 \
@@ -40,7 +40,7 @@ python3 skills/aws-signed-api-fallback/scripts/call_api_with_awsv4.py \
 JSON body example:
 
 ```bash
-python3 skills/aws-signed-api-fallback/scripts/call_api_with_awsv4.py \
+python3 skills/adaptive-qa-skill-completion-engine/scripts/call_api_with_awsv4.py \
   --url "https://example.execute-api.us-east-1.amazonaws.com/prod/run" \
   --service execute-api \
   --region us-east-1 \

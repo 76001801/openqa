@@ -1,4 +1,4 @@
-# Configuration reference
+# 自适应 QA/Skill 补全引擎：配置参考
 
 ## Required env vars
 
